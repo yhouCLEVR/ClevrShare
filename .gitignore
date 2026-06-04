@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# env files
+.env.local
+.env*.local
+
+# build
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+
+# security audit reports (may contain sensitive findings/secrets)
+security-reports/
+
+# debug
+npm-debug.log*
+
+# package manager
+package-lock.json
+
+.vercel

@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* ── CLEVR Brand Colors ─────────────────────────────── */
+  --color-clevr-dark-navy: #203B4C;
+  --color-clevr-deep-teal: #163D50;
+  --color-clevr-light-gray: #EEEFEF;
+  --color-clevr-white: #FFFFFF;
+  --color-clevr-teal-blue: #94B8BF;
+  --color-clevr-medium-teal: #7DAAB4;
+  --color-clevr-cool-gray: #B1BEC4;
+  --color-clevr-warm-tan: #B9AC8D;
+  --color-clevr-coral-pink: #EE8D8F;
+  --color-clevr-slate-blue: #5D7582;
+
+  /* ── Engagement traffic-light ring colors ────────────── */
+  --color-engagement-none: #B1BEC4;
+  --color-engagement-clicked: #9AABB5;
+  --color-engagement-partial: #E8943A;
+  --color-engagement-full: #2DA85F;
+  --color-engagement-champion: #EAB308;
+
+  /* ── Complexity level colors ─────────────────────────── */
+  --color-complexity-beginner: #2DA85F;
+  --color-complexity-intermediate: #E8943A;
+  --color-complexity-expert: #D94545;
+
+  /* ── Template accent colors ──────────────────────────── */
+  --color-template-tutorial: #94B8BF;
+  --color-template-quick-tip: #B9AC8D;
+  --color-template-deep-dive: #163D50;
+  --color-template-tool-review: #EE8D8F;
+  --color-template-external-link: #5D7582;
+
+  /* ── Reaction chip colors ────────────────────────────── */
+  --color-chip-helpful: #94B8BF;
+  --color-chip-must-read: #EE8D8F;
+  --color-chip-practical: #7DAAB4;
+  --color-chip-mind-blown: #B9AC8D;
+  --color-chip-too-basic: #E8A87C;
+  --color-chip-too-advanced: #C49BBB;
+
+  /* ── Sidebar semantic tokens ─────────────────────────── */
+  --color-sidebar-bg: #203B4C;
+  --color-sidebar-bg-hover: #163D50;
+  --color-sidebar-text: #FFFFFF;
+  --color-sidebar-text-muted: #B1BEC4;
+  --color-sidebar-active: #94B8BF;
+  --color-sidebar-border: #2A4D5F;
+
+  /* ── shadcn semantic tokens (CSS variable driven) ────── */
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  /* ── Typography ──────────────────────────────────────── */
+  --font-family-sans: Calibri, "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ── Spacing / Sizing ────────────────────────────────── */
+  --width-sidebar: 16rem;
+  --width-sidebar-collapsed: 4.5rem;
+  --spacing-sidebar: 16rem;
+  --spacing-sidebar-collapsed: 4.5rem;
+
+  /* ── Shadows ─────────────────────────────────────────── */
+  --shadow-card: 0 1px 3px rgba(32,59,76,0.08), 0 1px 2px rgba(32,59,76,0.06);
+  --shadow-card-hover: 0 4px 12px rgba(32,59,76,0.12), 0 2px 4px rgba(32,59,76,0.08);
+  --shadow-sidebar: 2px 0 8px rgba(32,59,76,0.15);
+  --shadow-chip: 0 1px 2px rgba(32,59,76,0.1);
+  --shadow-champion: 0 0 0 3px #EAB308, 0 0 12px rgba(234,179,8,0.35);
+
+  /* ── Border Radius ───────────────────────────────────── */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* ── Animations ──────────────────────────────────────── */
+  --animate-ring-pulse: ring-pulse 2s ease-in-out infinite;
+  --animate-chip-pop: chip-pop 0.3s ease-out;
+  --animate-streak-fire: streak-fire 1s ease-in-out infinite;
+  --animate-badge-earn: badge-earn 0.5s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-confetti-fall: confetti-fall 1.5s ease-out forwards;
+  --animate-scale-fade-out: scale-fade-out 0.5s ease-in forwards;
+  --animate-celebration-enter: celebration-enter 0.6s ease-out forwards;
+  --animate-pulse-ring: pulse-ring 2s ease-in-out infinite;
+
+  @keyframes ring-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 currentColor; }
+    50% { box-shadow: 0 0 0 4px currentColor; }
+  }
+  @keyframes chip-pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes streak-fire {
+    0%, 100% { transform: translateY(0) scale(1); }
+    25% { transform: translateY(-2px) scale(1.05); }
+    50% { transform: translateY(0) scale(1); }
+    75% { transform: translateY(-1px) scale(1.02); }
+  }
+  @keyframes badge-earn {
+    0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+    50% { transform: scale(1.2) rotate(6deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(200px) rotate(720deg); opacity: 0; }
+  }
+  @keyframes scale-fade-out {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0; }
+  }
+  @keyframes celebration-enter {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.05); opacity: 0.3; }
+    100% { transform: scale(1); opacity: 0.5; }
+  }
+}
+
+@layer base {
+  :root {
+    /* ── CLEVR Brand mapped to HSL for shadcn ────────────── */
+    --background: 150 3% 97%;
+    --foreground: 201 41% 21%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 201 41% 21%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 201 41% 21%;
+
+    --primary: 201 41% 21%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 192 18% 66%;
+    --secondary-foreground: 201 41% 21%;
+
+    --muted: 150 3% 94%;
+    --muted-foreground: 201 14% 44%;
+
+    --accent: 192 18% 66%;
+    --accent-foreground: 201 41% 21%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 12% 82%;
+    --input: 200 12% 82%;
+    --ring: 192 18% 66%;
+
+    --radius: 0.5rem;
+
+    --sidebar-width: 16rem;
+    --sidebar-collapsed-width: 4.5rem;
+  }
+
+  .dark {
+    --background: 201 45% 12%;
+    --foreground: 150 3% 97%;
+
+    --card: 201 45% 15%;
+    --card-foreground: 150 3% 97%;
+
+    --popover: 201 45% 15%;
+    --popover-foreground: 150 3% 97%;
+
+    --primary: 192 18% 66%;
+    --primary-foreground: 201 41% 21%;
+
+    --secondary: 201 41% 21%;
+    --secondary-foreground: 150 3% 97%;
+
+    --muted: 201 30% 20%;
+    --muted-foreground: 200 12% 72%;
+
+    --accent: 201 30% 20%;
+    --accent-foreground: 150 3% 97%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 150 3% 97%;
+
+    --border: 201 30% 22%;
+    --input: 201 30% 22%;
+    --ring: 192 18% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* ── Accessibility ───────────────────────────────────── */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-clevr-teal-blue ring-offset-2;
+  }
+
+  @media (prefers-contrast: high) {
+    *:focus-visible {
+      @apply ring-4 ring-clevr-teal-blue;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Engagement Traffic-Light Rings ──────────────────── */
+  .ring-engagement-none {
+    @apply ring-2 ring-engagement-none;
+  }
+  .ring-engagement-clicked {
+    @apply ring-2 ring-engagement-clicked;
+  }
+  .ring-engagement-partial {
+    @apply ring-2 ring-engagement-partial;
+  }
+  .ring-engagement-full {
+    @apply ring-2 ring-engagement-full;
+  }
+  .ring-engagement-champion {
+    @apply ring-2 ring-engagement-champion shadow-champion;
+  }
+
+  /* ── Complexity Dots ─────────────────────────────────── */
+  .dot-beginner {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-beginner;
+  }
+  .dot-intermediate {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-intermediate;
+  }
+  .dot-expert {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-expert;
+  }
+
+  /* ── Template Accent Bars ────────────────────────────── */
+  .accent-tutorial {
+    @apply border-l-4 border-l-template-tutorial;
+  }
+  .accent-quick-tip {
+    @apply border-l-4 border-l-template-quick-tip;
+  }
+  .accent-deep-dive {
+    @apply border-l-4 border-l-template-deep-dive;
+  }
+  .accent-tool-review {
+    @apply border-l-4 border-l-template-tool-review;
+  }
+  .accent-external-link {
+    @apply border-l-4 border-l-template-external-link;
+  }
+}
