@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── CLEVR Brand mapped to HSL for shadcn ────────────── */
+    --background: 150 3% 97%; /* #EEEFEF light gray */
+    --foreground: 201 41% 21%; /* #203B4C dark navy */
+
+    --card: 0 0% 100%;
+    --card-foreground: 201 41% 21%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 201 41% 21%;
+
+    --primary: 201 41% 21%; /* dark navy */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 192 18% 66%; /* teal-blue */
+    --secondary-foreground: 201 41% 21%;
+
+    --muted: 150 3% 94%;
+    --muted-foreground: 201 14% 44%; /* slate-blue */
+
+    --accent: 192 18% 66%;
+    --accent-foreground: 201 41% 21%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 12% 82%;
+    --input: 200 12% 82%;
+    --ring: 192 18% 66%; /* teal-blue */
+
+    --radius: 0.5rem;
+
+    /* Sidebar */
+    --sidebar-width: 16rem;
+    --sidebar-collapsed-width: 4.5rem;
+  }
+
+  .dark {
+    --background: 201 45% 12%;
+    --foreground: 150 3% 97%;
+
+    --card: 201 45% 15%;
+    --card-foreground: 150 3% 97%;
+
+    --popover: 201 45% 15%;
+    --popover-foreground: 150 3% 97%;
+
+    --primary: 192 18% 66%;
+    --primary-foreground: 201 41% 21%;
+
+    --secondary: 201 41% 21%;
+    --secondary-foreground: 150 3% 97%;
+
+    --muted: 201 30% 20%;
+    --muted-foreground: 200 12% 72%;
+
+    --accent: 201 30% 20%;
+    --accent-foreground: 150 3% 97%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 150 3% 97%;
+
+    --border: 201 30% 22%;
+    --input: 201 30% 22%;
+    --ring: 192 18% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* ── Accessibility ───────────────────────────────────── */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-clevr-teal-blue ring-offset-2;
+  }
+
+  @media (prefers-contrast: high) {
+    *:focus-visible {
+      @apply ring-4 ring-clevr-teal-blue;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Engagement Traffic-Light Rings ──────────────────── */
+  .ring-engagement-none {
+    @apply ring-2 ring-engagement-none;
+  }
+  .ring-engagement-clicked {
+    @apply ring-2 ring-engagement-clicked;
+  }
+  .ring-engagement-partial {
+    @apply ring-2 ring-engagement-partial;
+  }
+  .ring-engagement-full {
+    @apply ring-2 ring-engagement-full;
+  }
+  .ring-engagement-champion {
+    @apply ring-2 ring-engagement-champion shadow-champion;
+  }
+
+  /* ── Complexity Dots ─────────────────────────────────── */
+  .dot-beginner {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-beginner;
+  }
+  .dot-intermediate {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-intermediate;
+  }
+  .dot-expert {
+    @apply inline-block w-2 h-2 rounded-full bg-complexity-expert;
+  }
+
+  /* ── Template Accent Bars ────────────────────────────── */
+  .accent-tutorial {
+    @apply border-l-4 border-l-template-tutorial;
+  }
+  .accent-quick-tip {
+    @apply border-l-4 border-l-template-quick-tip;
+  }
+  .accent-deep-dive {
+    @apply border-l-4 border-l-template-deep-dive;
+  }
+  .accent-tool-review {
+    @apply border-l-4 border-l-template-tool-review;
+  }
+  .accent-external-link {
+    @apply border-l-4 border-l-template-external-link;
+  }
+}

@@ -52,7 +52,8 @@ export const Route = createRootRouteWithContext<{
   },
   ssr: true,
   component: RootComponent,
-}));
+  notFoundComponent: NotFoundPage,
+});
 
 function RootComponent() {
   const context = Route.useRouteContext();
@@ -69,6 +70,18 @@ function RootComponent() {
         </ThemeProvider>
       </RootDocument>
     </ConvexBetterAuthProvider>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
+      <h1 className="text-4xl font-bold text-clevr-dark-navy">404</h1>
+      <p className="text-muted-foreground">Page not found.</p>
+      <a href="/dashboard" className="text-sm text-clevr-teal-blue hover:underline">
+        Go to Dashboard
+      </a>
+    </div>
   );
 }
 

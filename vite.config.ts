@@ -8,7 +8,9 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [
-    tanstackStart(),
+    tanstackStart({
+      routeFileIgnorePattern: /\/api\//,
+    }),
     react(),
   ],
   resolve: {
@@ -16,8 +18,5 @@ export default defineConfig({
       { find: "@/convex", replacement: path.resolve(__dirname, "./convex") },
       { find: "@/", replacement: path.resolve(__dirname, "./src") + "/" },
     ],
-  },
-  ssr: {
-    noExternal: true,
   },
 });
