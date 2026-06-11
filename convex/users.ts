@@ -1,4 +1,4 @@
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getCurrentUser as getAuthUser, requireAuth, requireAdmin } from "./authHelpers";
 import { internal } from "./_generated/api";
@@ -198,6 +198,29 @@ export const assignCuratorDomains = mutation({
       curatorDomainIds: args.curatorDomainIds,
       updatedAt: Date.now(),
     });
+  },
+});
+
+// One-shot migration: renames legacy Better Auth "user" role → "employee"
+// Run via: npx convex run internal:users.migrateUserRoles
+export const migrateUserRoles = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const users = await ctx.db.query("users").collect();
+    let count = 0;
+    for (const user of users) {
+      if (user.roles?.includes("user" as never)) {
+        const fixed = (user.roles as string[]).map((r) =>
+          r === "user" ? "employee" : r
+        );
+        await ctx.db.patch(user._id, {
+          roles: fixed as ("employee" | "contentCreator" | "manager" | "admin")[],
+          updatedAt: Date.now(),
+        });
+        count++;
+      }
+    }
+    return { migrated: count };
   },
 });
 

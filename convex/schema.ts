@@ -16,7 +16,8 @@ export default defineSchema({
           v.literal("employee"),
           v.literal("contentCreator"),
           v.literal("manager"),
-          v.literal("admin")
+          v.literal("admin"),
+          v.literal("user") // legacy Better Auth value — migrated to "employee" by migrateUserRoles
         )
       )
     ),
