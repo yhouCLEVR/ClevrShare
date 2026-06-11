@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
-import { Id } from "../../../convex/_generated/dataModel";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { ArticleCard, ArticleWithDomain } from "@/components/articles/article-card";
 import { ArticleDetail } from "@/components/articles/article-detail";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
