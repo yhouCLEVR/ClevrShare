@@ -8,9 +8,7 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [
-    tanstackStart({
-      routeFileIgnorePattern: /\/api\//,
-    }),
+    tanstackStart(),
     react(),
   ],
   resolve: {

@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getCurrentUser as getAuthUser, requireAuth, requireAdmin } from "./authHelpers";
+import { internal } from "./_generated/api";
 
 // Called from _app.tsx when a Better Auth session exists but no app user record yet.
 export const provisionUser = mutation({
@@ -29,7 +30,6 @@ export const provisionUser = mutation({
     // Auto-assign roles for test accounts
     const email = identity.email;
     if (email.includes("+clerk_test@")) {
-      const { internal } = await import("./_generated/api");
       await ctx.scheduler.runAfter(0, internal.seed.autoAssignTestUserRole, {
         userId,
         email,
