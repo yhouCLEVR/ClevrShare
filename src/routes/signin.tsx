@@ -22,14 +22,13 @@ function SignInPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    try {
-      await authClient.signIn.email({ email, password });
-      window.location.href = "/dashboard";
-    } catch {
+    const { error } = await authClient.signIn.email({ email, password });
+    setLoading(false);
+    if (error) {
       setError("Invalid email or password.");
-    } finally {
-      setLoading(false);
+      return;
     }
+    window.location.href = "/dashboard";
   };
 
   const handleOAuth = (provider: "github" | "google") => {

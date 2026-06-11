@@ -27,14 +27,13 @@ function SignUpPage() {
       return;
     }
     setLoading(true);
-    try {
-      await authClient.signUp.email({ email, password, name });
-      window.location.href = "/dashboard";
-    } catch {
+    const { error } = await authClient.signUp.email({ email, password, name });
+    setLoading(false);
+    if (error) {
       setError("Could not create account. The email may already be in use.");
-    } finally {
-      setLoading(false);
+      return;
     }
+    window.location.href = "/dashboard";
   };
 
   const handleOAuth = (provider: "github" | "google") => {

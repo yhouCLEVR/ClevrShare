@@ -51,23 +51,27 @@ function DevLoginPage() {
     setError(null);
     setStatus(null);
 
-    try {
-      setStatus("Signing in...");
-      await authClient.signIn.email({ email, password: TEST_PASSWORD });
+    setStatus("Signing in...");
+    const { error: signInError } = await authClient.signIn.email({ email, password: TEST_PASSWORD });
+
+    if (!signInError) {
       window.location.href = "/dashboard";
-    } catch {
-      try {
-        setStatus("Account not found. Creating...");
-        await authClient.signUp.email({ email, password: TEST_PASSWORD, name });
-        setStatus("Account created! Redirecting...");
-        window.location.href = "/dashboard";
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err);
-        setError(`Failed to create account: ${message}`);
-        setLoading(null);
-        setStatus(null);
-      }
+      return;
     }
+
+    // Account doesn't exist yet — create it
+    setStatus("Account not found. Creating...");
+    const { error: signUpError } = await authClient.signUp.email({ email, password: TEST_PASSWORD, name });
+
+    if (signUpError) {
+      setError(`Failed to create account: ${signUpError.message ?? String(signUpError)}`);
+      setLoading(null);
+      setStatus(null);
+      return;
+    }
+
+    setStatus("Account created! Redirecting...");
+    window.location.href = "/dashboard";
   };
 
   return (
