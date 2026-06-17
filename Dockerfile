@@ -1,3 +1,11 @@
+# Global build args (must be re-declared in each stage that uses them).
+# VITE_CONVEX_URL is inlined into the bundle by Vite at build time AND read
+# at runtime by src/lib/auth-server.ts, so it is needed in BOTH the builder
+# and the runner stages.
+ARG VITE_CONVEX_URL
+ARG VITE_CONVEX_SITE_URL
+ARG VITE_APP_URL
+
 # ── Stage 1: Install dependencies ────────────────────────────────────
 FROM oven/bun:1 AS deps
 WORKDIR /app
@@ -9,10 +17,15 @@ FROM oven/bun:1 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Re-declare the global ARGs and promote them to ENV so Vite inlines
+# import.meta.env.VITE_* into the client + SSR bundle during the build.
 ARG VITE_CONVEX_URL
 ARG VITE_CONVEX_SITE_URL
 ARG VITE_APP_URL
-ENV DEPLOY_TARGET=vps
+ENV VITE_CONVEX_URL=$VITE_CONVEX_URL \
+    VITE_CONVEX_SITE_URL=$VITE_CONVEX_SITE_URL \
+    VITE_APP_URL=$VITE_APP_URL \
+    DEPLOY_TARGET=vps
 RUN bun run build
 
 # ── Stage 3: Production-only dependencies ────────────────────────────
@@ -27,7 +40,14 @@ RUN bun install --production --frozen-lockfile || bun install --production
 # ── Stage 4: Run ─────────────────────────────────────────────────────
 FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production
+# Re-declare the global ARGs so they can be baked into the runtime env.
+# src/lib/auth-server.ts reads these from process.env at runtime.
+# (A platform-level runtime env var of the same name will override these.)
+ARG VITE_CONVEX_URL
+ARG VITE_CONVEX_SITE_URL
+ENV NODE_ENV=production \
+    VITE_CONVEX_URL=$VITE_CONVEX_URL \
+    VITE_CONVEX_SITE_URL=$VITE_CONVEX_SITE_URL
 RUN addgroup --system --gid 1001 app && adduser --system --uid 1001 app
 COPY --from=builder --chown=app:app /app/dist ./dist
 COPY --from=builder --chown=app:app /app/server-node.mjs ./server-node.mjs
