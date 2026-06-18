@@ -215,6 +215,7 @@ function BookmarksPage() {
                   engagementLevel={bm.engagementLevel as "none" | "clicked" | "partial" | "full"}
                   shared={bm.shared}
                   isBookmarked={true}
+                  isRead={bm.isRead}
                   onClick={() => setSelectedArticleId(article._id)}
                 />
               </div>

@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { COMPLEXITY_LEVELS, TEMPLATES } from "@/lib/constants";
+import { useReadSet } from "@/lib/use-read-set";
 import {
   ArrowLeft,
   Clock,
@@ -59,6 +60,9 @@ function DomainPage() {
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(
     null
   );
+
+  // Read/opened state — dims sources the user has already engaged with.
+  const readSet = useReadSet();
 
   // Look up domain by slug
   const domain = useQuery(api.domains.getBySlug, { slug });
@@ -267,12 +271,15 @@ function DomainPage() {
               const diffConfig = COMPLEXITY_LEVELS[article.difficulty];
               const resolvedTemplate = (LEGACY_TYPE_MAP[article.templateType] ?? article.templateType) as TemplateType;
               const templateConfig = TEMPLATES[resolvedTemplate];
+              const isRead = readSet.has(article._id);
 
               return (
                 <button
                   key={article._id}
                   onClick={() => setSelectedArticleId(article._id)}
-                  className="bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all text-left p-5"
+                  className={`rounded-lg shadow-card hover:shadow-card-hover transition-all text-left p-5 ${
+                    isRead ? "bg-clevr-light-gray/50 opacity-70 hover:opacity-100" : "bg-white"
+                  }`}
                 >
                   <h3 className="text-body font-semibold text-clevr-dark-navy line-clamp-2 mb-2">
                     {article.title}

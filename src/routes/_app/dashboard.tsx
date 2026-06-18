@@ -11,7 +11,7 @@ import { DifficultyBadge } from "@/components/articles/difficulty-badge";
 import { TemplateBadge } from "@/components/articles/template-badge";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { proxyImageUrl } from "@/lib/image-proxy";
-import { isArticleRead } from "@/lib/engagement";
+import { useReadSet } from "@/lib/use-read-set";
 import {
   BookOpen,
   Compass,
@@ -476,43 +476,8 @@ function DashboardPage() {
     user ? {} : "skip"
   );
 
-  // Read/opened state for feed articles — dims cards the user has already engaged with.
-  const feedArticleIds = useMemo<Id<"articles">[]>(() => {
-    if (!feed) return [];
-    const seen = new Set<string>();
-    const ids: Id<"articles">[] = [];
-    for (const section of [
-      feed.pushed,
-      feed.continueReading,
-      feed.newForYou,
-      feed.popularThisWeek,
-      feed.fromYourTeam,
-    ]) {
-      for (const a of (section ?? []) as ArticleWithDomain[]) {
-        const key = a._id.toString();
-        if (!seen.has(key)) {
-          seen.add(key);
-          ids.push(a._id);
-        }
-      }
-    }
-    return ids;
-  }, [feed]);
-
-  const interactions = useQuery(
-    api.interactions.getMyInteractions,
-    feedArticleIds.length > 0 ? { articleIds: feedArticleIds } : "skip"
-  );
-
-  const readSet = useMemo(() => {
-    const s = new Set<string>();
-    if (interactions) {
-      for (const [id, interaction] of Object.entries(interactions)) {
-        if (isArticleRead(interaction)) s.add(id);
-      }
-    }
-    return s;
-  }, [interactions]);
+  // Read/opened state — dims cards the user has already engaged with.
+  const readSet = useReadSet();
 
   const [selectedArticleId, setSelectedArticleId] = useState<Id<"articles"> | null>(null);
   const [onboardingJustCompleted, setOnboardingJustCompleted] = useState(false);

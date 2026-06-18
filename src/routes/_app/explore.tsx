@@ -7,7 +7,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { ArticleDetail } from "@/components/articles/article-detail";
 import { proxyImageUrl } from "@/lib/image-proxy";
-import { isArticleRead } from "@/lib/engagement";
+import { useReadSet } from "@/lib/use-read-set";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -453,19 +453,7 @@ function ExplorePage() {
   );
 
   // Read/opened state — dims cards the user has already engaged with.
-  const interactions = useQuery(
-    api.interactions.getMyInteractions,
-    articleIds.length > 0 ? { articleIds } : "skip"
-  );
-  const readSet = useMemo(() => {
-    const s = new Set<string>();
-    if (interactions) {
-      for (const [id, interaction] of Object.entries(interactions)) {
-        if (isArticleRead(interaction)) s.add(id);
-      }
-    }
-    return s;
-  }, [interactions]);
+  const readSet = useReadSet();
 
   // Map legacy template types to new equivalents for filtering
   const LEGACY_TYPE_MAP: Record<string, string> = {

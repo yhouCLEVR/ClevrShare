@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { COMPLEXITY_LEVELS } from "@/lib/constants";
+import { useReadSet } from "@/lib/use-read-set";
 import { useNavigate } from "@tanstack/react-router";
 
 interface GlobalSearchProps {
@@ -22,6 +23,8 @@ export function GlobalSearch({ className }: GlobalSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const user = useQuery(api.users.getCurrentUser);
+  // Read/opened state — dims results the user has already engaged with.
+  const readSet = useReadSet();
   const userJobFunctionIds = user?.jobFunctionIds as string[] | undefined;
   const hasJobFunctions = userJobFunctionIds && userJobFunctionIds.length > 0;
 
@@ -216,11 +219,15 @@ export function GlobalSearch({ className }: GlobalSearchProps) {
                     {filteredArticleResults.map((article: { _id: string; title: string; domainId: string; difficulty: keyof typeof COMPLEXITY_LEVELS }) => {
                       const domain = domainMap.get(article.domainId);
                       const diffConfig = COMPLEXITY_LEVELS[article.difficulty];
+                      const isRead = readSet.has(article._id);
                       return (
                         <li key={article._id}>
                           <button
                             onClick={() => handleArticleClick(article._id)}
-                            className="w-full text-left px-4 py-2.5 hover:bg-clevr-light-gray transition-colors flex items-center gap-3"
+                            className={cn(
+                              "w-full text-left px-4 py-2.5 hover:bg-clevr-light-gray transition-colors flex items-center gap-3",
+                              isRead && "opacity-60 hover:opacity-100"
+                            )}
                           >
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-clevr-dark-navy truncate">{article.title}</p>
