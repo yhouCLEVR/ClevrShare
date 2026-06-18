@@ -12,6 +12,7 @@ import { DifficultyBadge } from "@/components/articles/difficulty-badge";
 import { TemplateBadge } from "@/components/articles/template-badge";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { proxyImageUrl } from "@/lib/image-proxy";
+import { isArticleRead } from "@/lib/engagement";
 import {
   BookOpen,
   Compass,
@@ -87,10 +88,12 @@ function FeedSkeleton() {
 function HighlightedCard({
   article,
   isBookmarked,
+  isRead,
   onClick,
 }: {
   article: ArticleWithDomain;
   isBookmarked: boolean;
+  isRead?: boolean;
   onClick: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
@@ -99,7 +102,9 @@ function HighlightedCard({
   return (
     <div
       onClick={onClick}
-      className="group relative rounded-xl overflow-hidden cursor-pointer h-full min-h-[400px] shadow-card hover:shadow-card-hover transition-all"
+      className={`group relative rounded-xl overflow-hidden cursor-pointer h-full min-h-[400px] shadow-card hover:shadow-card-hover transition-all ${
+        isRead ? "opacity-70 hover:opacity-100" : ""
+      }`}
     >
       {/* Full background image or gradient — fills entire card */}
       {hasCover ? (
@@ -185,10 +190,12 @@ function HighlightedCard({
 function CompactCard({
   article,
   isBookmarked,
+  isRead,
   onClick,
 }: {
   article: ArticleWithDomain;
   isBookmarked: boolean;
+  isRead?: boolean;
   onClick: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
@@ -197,7 +204,9 @@ function CompactCard({
   return (
     <div
       onClick={onClick}
-      className="group relative flex bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all cursor-pointer overflow-hidden h-full"
+      className={`group relative flex rounded-xl shadow-card hover:shadow-card-hover transition-all cursor-pointer overflow-hidden h-full ${
+        isRead ? "bg-clevr-light-gray/50 opacity-70 hover:opacity-100" : "bg-white"
+      }`}
     >
       {/* Thumbnail — left side */}
       <div className="flex-shrink-0 w-[110px] overflow-hidden">
@@ -273,6 +282,7 @@ function BentoSection({
   icon,
   articles,
   bookmarkedSet,
+  readSet,
   onArticleClick,
   seeAllHref,
 }: {
@@ -280,6 +290,7 @@ function BentoSection({
   icon: React.ReactNode;
   articles: ArticleWithDomain[];
   bookmarkedSet: Set<string>;
+  readSet: Set<string>;
   onArticleClick: (id: string) => void;
   seeAllHref?: string;
 }) {
@@ -314,6 +325,7 @@ function BentoSection({
           <HighlightedCard
             article={featured}
             isBookmarked={bookmarkedSet.has(featured._id.toString())}
+            isRead={readSet.has(featured._id.toString())}
             onClick={() => onArticleClick(featured._id)}
           />
         </div>
@@ -326,6 +338,7 @@ function BentoSection({
                 <CompactCard
                   article={article}
                   isBookmarked={bookmarkedSet.has(article._id.toString())}
+                  isRead={readSet.has(article._id.toString())}
                   onClick={() => onArticleClick(article._id)}
                 />
               </div>
@@ -343,6 +356,7 @@ function BentoSection({
               article={article}
               isBookmarked={bookmarkedSet.has(article._id.toString())}
               isNew={isNewArticle(article.createdAt)}
+              isRead={readSet.has(article._id.toString())}
               onClick={() => onArticleClick(article._id)}
             />
           ))}
@@ -364,6 +378,7 @@ function GridSection({
   icon,
   articles,
   bookmarkedSet,
+  readSet,
   onArticleClick,
   seeAllHref,
 }: {
@@ -371,6 +386,7 @@ function GridSection({
   icon: React.ReactNode;
   articles: ArticleWithDomain[];
   bookmarkedSet: Set<string>;
+  readSet: Set<string>;
   onArticleClick: (id: string) => void;
   seeAllHref?: string;
 }) {
@@ -400,6 +416,7 @@ function GridSection({
             article={article}
             isBookmarked={bookmarkedSet.has(article._id.toString())}
             isNew={isNewArticle(article.createdAt)}
+            isRead={readSet.has(article._id.toString())}
             onClick={() => onArticleClick(article._id)}
           />
         ))}
@@ -457,6 +474,44 @@ export default function DashboardPage() {
     api.learningPathProgress.getUserPathSummary,
     user ? {} : "skip"
   );
+
+  // Read/opened state for feed articles — dims cards the user has already engaged with.
+  const feedArticleIds = useMemo<Id<"articles">[]>(() => {
+    if (!feed) return [];
+    const seen = new Set<string>();
+    const ids: Id<"articles">[] = [];
+    for (const section of [
+      feed.pushed,
+      feed.continueReading,
+      feed.newForYou,
+      feed.popularThisWeek,
+      feed.fromYourTeam,
+    ]) {
+      for (const a of (section ?? []) as ArticleWithDomain[]) {
+        const key = a._id.toString();
+        if (!seen.has(key)) {
+          seen.add(key);
+          ids.push(a._id);
+        }
+      }
+    }
+    return ids;
+  }, [feed]);
+
+  const interactions = useQuery(
+    api.interactions.getMyInteractions,
+    feedArticleIds.length > 0 ? { articleIds: feedArticleIds } : "skip"
+  );
+
+  const readSet = useMemo(() => {
+    const s = new Set<string>();
+    if (interactions) {
+      for (const [id, interaction] of Object.entries(interactions)) {
+        if (isArticleRead(interaction)) s.add(id);
+      }
+    }
+    return s;
+  }, [interactions]);
 
   const [selectedArticleId, setSelectedArticleId] = useState<Id<"articles"> | null>(null);
   const [onboardingJustCompleted, setOnboardingJustCompleted] = useState(false);
@@ -560,6 +615,7 @@ export default function DashboardPage() {
             icon={<Sparkles className="h-5 w-5" />}
             articles={highlightedArticles}
             bookmarkedSet={bookmarkedSet}
+            readSet={readSet}
             onArticleClick={handleArticleClick}
           />
 
@@ -637,6 +693,7 @@ export default function DashboardPage() {
             icon={<Compass className="h-5 w-5" />}
             articles={forYouArticles}
             bookmarkedSet={bookmarkedSet}
+            readSet={readSet}
             onArticleClick={handleArticleClick}
             seeAllHref="/explore"
           />
@@ -650,6 +707,7 @@ export default function DashboardPage() {
             icon={<Users className="h-5 w-5" />}
             articles={fromYourTeam}
             bookmarkedSet={bookmarkedSet}
+            readSet={readSet}
             onArticleClick={handleArticleClick}
           />
 

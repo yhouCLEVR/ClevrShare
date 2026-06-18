@@ -31,6 +31,8 @@ interface ArticleCardProps {
   isBookmarked?: boolean;
   isNew?: boolean;
   isUnderReview?: boolean;
+  /** When true, the card is dimmed to signal the user has already read/opened it. */
+  isRead?: boolean;
   onClick?: () => void;
 }
 
@@ -66,7 +68,7 @@ function domainGradient(color?: string): string {
   return `linear-gradient(135deg, ${base}cc 0%, ${base}66 100%)`;
 }
 
-export function ArticleCard({ article, engagementLevel, shared, isBookmarked: bookmarked, isNew, isUnderReview, onClick }: ArticleCardProps) {
+export function ArticleCard({ article, engagementLevel, shared, isBookmarked: bookmarked, isNew, isUnderReview, isRead, onClick }: ArticleCardProps) {
   const resolvedType = (LEGACY_TYPE_MAP[article.templateType] ?? article.templateType) as keyof typeof TEMPLATES;
   const template = TEMPLATES[resolvedType];
   const tags = article.tags ?? [];
@@ -81,8 +83,10 @@ export function ArticleCard({ article, engagementLevel, shared, isBookmarked: bo
     <div
       onClick={onClick}
       className={cn(
-        "group relative bg-white rounded-xl shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-200 cursor-pointer animate-fade-in overflow-hidden",
-        "border-l-4"
+        "group relative rounded-xl shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-200 cursor-pointer animate-fade-in overflow-hidden",
+        "border-l-4",
+        // Read/opened cards get a lighter, more transparent background
+        isRead ? "bg-clevr-light-gray/50 opacity-70 hover:opacity-100" : "bg-white"
       )}
       style={{ borderLeftColor: template.color }}
     >

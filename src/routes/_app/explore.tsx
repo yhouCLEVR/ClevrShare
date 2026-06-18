@@ -7,6 +7,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { ArticleDetail } from "@/components/articles/article-detail";
 import { proxyImageUrl } from "@/lib/image-proxy";
+import { isArticleRead } from "@/lib/engagement";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -451,6 +452,21 @@ function ExplorePage() {
     [highSeverityFlags]
   );
 
+  // Read/opened state — dims cards the user has already engaged with.
+  const interactions = useQuery(
+    api.interactions.getMyInteractions,
+    articleIds.length > 0 ? { articleIds } : "skip"
+  );
+  const readSet = useMemo(() => {
+    const s = new Set<string>();
+    if (interactions) {
+      for (const [id, interaction] of Object.entries(interactions)) {
+        if (isArticleRead(interaction)) s.add(id);
+      }
+    }
+    return s;
+  }, [interactions]);
+
   // Map legacy template types to new equivalents for filtering
   const LEGACY_TYPE_MAP: Record<string, string> = {
     deepDive: "article",
@@ -849,6 +865,7 @@ function ExplorePage() {
               const resolvedTemplate = (LEGACY_TYPE_MAP[article.templateType] ?? article.templateType) as TemplateType;
               const templateConfig = TEMPLATES[resolvedTemplate];
               const isUnderReview = highSeveritySet.has(article._id);
+              const isRead = readSet.has(article._id);
 
               return (
                 <div
@@ -857,7 +874,9 @@ function ExplorePage() {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openArticle(article._id); }}
-                  className="group bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all text-left border-l-4 overflow-hidden relative cursor-pointer"
+                  className={`group rounded-lg shadow-card hover:shadow-card-hover transition-all text-left border-l-4 overflow-hidden relative cursor-pointer ${
+                    isRead ? "bg-clevr-light-gray/50 opacity-70 hover:opacity-100" : "bg-white"
+                  }`}
                   style={{
                     borderLeftColor: domain?.color ?? "#B1BEC4",
                   }}
