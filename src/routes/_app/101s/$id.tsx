@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Circle,
   PlayCircle,
-  ExternalLink,
   Undo2,
   Bookmark,
   BookmarkCheck,
@@ -25,6 +24,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { ItemCompletionDialog } from "@/components/engagement/item-completion-dialog";
+import { ArticleDetail } from "@/components/articles/article-detail";
 
 function formatDuration(minutes: number | undefined): string {
   if (!minutes) return "";
@@ -46,6 +46,29 @@ function LearningPathPage() {
   const progress = useQuery(api.learningPathProgress.getProgress, {
     pathId,
   });
+
+  // Per-source click state — the Done button only appears after the user has
+  // actually opened the source (a recorded click on that article).
+  const itemArticleIds = useMemo<Id<"articles">[]>(
+    () =>
+      ((path?.items ?? []) as { articleId: string }[]).map(
+        (it) => it.articleId as Id<"articles">
+      ),
+    [path]
+  );
+  const itemInteractions = useQuery(
+    api.interactions.getMyInteractions,
+    itemArticleIds.length > 0 ? { articleIds: itemArticleIds } : "skip"
+  );
+  const clickedArticleIds = useMemo(() => {
+    const s = new Set<string>();
+    if (itemInteractions) {
+      for (const [id, interaction] of Object.entries(itemInteractions)) {
+        if ((interaction as { clicked?: boolean } | null)?.clicked) s.add(id);
+      }
+    }
+    return s;
+  }, [itemInteractions]);
 
   // LP-06: Social proof
   const socialProof = useQuery(
@@ -161,6 +184,9 @@ function LearningPathPage() {
     articleTitle: string;
   } | null>(null);
 
+  // State for the source detail popup (same ArticleDetail used on Explore)
+  const [selectedArticleId, setSelectedArticleId] = useState<Id<"articles"> | null>(null);
+
   if (path === undefined || progress === undefined) {
     return (
       <div className="space-y-6 animate-fade-in">
@@ -231,6 +257,17 @@ function LearningPathPage() {
         description: String(e),
         variant: "destructive",
       });
+    }
+  };
+
+  // Open the source in the ArticleDetail popup (same as Explore) and mark it started.
+  const handleOpenSource = (
+    item: { _id: string; articleId: string },
+    status: string
+  ) => {
+    setSelectedArticleId(item.articleId as Id<"articles">);
+    if (status === "not_started") {
+      handleMarkStarted(item._id);
     }
   };
 
@@ -531,7 +568,16 @@ function LearningPathPage() {
               return (
                 <div
                   key={item._id}
-                  className={`bg-white rounded-lg shadow-card p-4 flex items-start gap-4 transition-all ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleOpenSource(item, status)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenSource(item, status);
+                    }
+                  }}
+                  className={`bg-white rounded-lg shadow-card p-4 flex items-start gap-4 transition-all cursor-pointer hover:shadow-card-hover ${
                     status === "completed" ? "opacity-75" : ""
                   }`}
                 >
@@ -606,50 +652,40 @@ function LearningPathPage() {
 
                   {/* Actions */}
                   <div className="shrink-0 flex items-center gap-2">
-                    {item.articleUrl && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (status === "not_started") {
-                            handleMarkStarted(item._id);
-                          }
-                          window.open(item.articleUrl!, "_blank");
-                        }}
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
-                    )}
                     {status === "completed" ? (
                       /* LP-03: Unmark/unread button */
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleMarkIncomplete(item._id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkIncomplete(item._id);
+                        }}
                         className="text-muted-foreground border-gray-200 hover:bg-gray-50"
                         title="Mark as incomplete"
                       >
                         <Undo2 className="h-4 w-4 mr-1" />
                         Undo
                       </Button>
-                    ) : (
+                    ) : clickedArticleIds.has(item.articleId) ? (
+                      /* Done only appears once the user has actually opened the source */
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation();
                           handleOpenCompletionDialog(
                             item._id,
                             item.articleId,
                             item.articleTitle
-                          )
-                        }
+                          );
+                        }}
                         className="text-green-600 border-green-200 hover:bg-green-50"
                       >
                         <CheckCircle2 className="h-4 w-4 mr-1" />
                         Done
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               );
@@ -665,6 +701,12 @@ function LearningPathPage() {
         onSubmit={handleRateAndComplete}
         articleTitle={completingItem?.articleTitle ?? ""}
         articleId={completingItem?.articleId as Id<"articles"> | undefined}
+      />
+
+      {/* Source detail popup — same component used on Explore */}
+      <ArticleDetail
+        articleId={selectedArticleId}
+        onClose={() => setSelectedArticleId(null)}
       />
     </div>
   );
